@@ -42,6 +42,10 @@ The website does not send video itself. A streaming tool (Restream, StreamYard, 
 - TikTok decides which accounts get LIVE and a stream key. Check in TikTok LIVE Center.
 - Check the current plan of the streaming tool: sending to several places at once is often a paid feature.
 
+## Changing files
+
+After changing a script or `styles.css`, raise the `?v=` number in `index.html` (and in `app.js` for `studio.js`), so visitors do not get a mix of old and new files.
+
 ## Brand
 
 Colours and the studio set in `brand.js` follow the backdrop used on the TikTok lives. The lion there and in `icon.svg` is a drawn stand-in: replace it with the original logo file.

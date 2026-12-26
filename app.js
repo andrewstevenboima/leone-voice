@@ -84,7 +84,7 @@
     async home() {
       const [posts, s] = await Promise.all([store.posts(), store.settings()]);
       const [lead, ...rest] = posts;
-      return ["", `<a class="stage" href="#tv">${LV_BRAND.set(isLive(s))}</a>${isLive(s) ? `<a class="livebar" href="#tv"><b>Live now</b> ${esc(s.show_title || "Leone Voice TV")}<span>Watch</span></a>` : ""}
+      return ["", `<a class="stage" href="#tv">${LV_BRAND.stage(isLive(s))}</a>${isLive(s) ? `<a class="livebar" href="#tv"><b>Live now</b> ${esc(s.show_title || "Leone Voice TV")}<span>Watch</span></a>` : ""}
         ${lead ? `<a class="lead" href="#story-${esc(lead.slug)}"><div class="pic">${pic(lead, 1)}</div><div class="words">${meta(lead)}<h2 class="h1">${esc(lead.title)}</h2><p>${intro(lead, 200)}</p><span class="btn light">Read the story</span></div></a>`
           : `<section class="band blue"><h1>The first story is on its way</h1><p>Leone Voice has just opened. Come back soon, or send us yours.</p></section>`}
         ${rest.length ? `<section class="band"><h2>Latest</h2>${grid(rest.slice(0, 9))}</section>` : ""}${sendBand}
@@ -145,7 +145,7 @@
       }];
     },
     async studio() {
-      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=2"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
       return ["Studio", `<div id="studio"></div>`, () => LV_STUDIO($("#studio"))];
     },
   };
