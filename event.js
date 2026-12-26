@@ -6,9 +6,19 @@ window.LV_EVENT = {
   title: "NCRA: services, challenges and the way forward",
   start: "2026-12-28T15:00:00Z",
   hours: 2,
+  date: "Monday, 28 December 2026",
+  time: "3:00 PM Salone time (GMT)",
   when: "Monday 28 December 2026, 3:00 PM Salone time",
   // The same moment in other time zones. Check these for each show: America changes its clocks in March and November, the UK and Europe in March and October.
-  times: [["GMT (Salone, Ghana, UK)", "3:00 PM"], ["WAT (Nigeria)", "4:00 PM"], ["CET (France, Germany, Belgium, Holland)", "4:00 PM"], ["CAT (Rwanda, South Africa)", "5:00 PM"], ["EAT (Kenya, Uganda)", "6:00 PM"], ["America, Eastern (New York)", "10:00 AM"], ["America, Pacific (Los Angeles)", "7:00 AM"]],
+  times: [
+    ["Sierra Leone, Ghana, UK", "GMT", "3:00 PM"],
+    ["Nigeria", "WAT", "4:00 PM"],
+    ["France, Germany, Belgium, Holland", "CET", "4:00 PM"],
+    ["Rwanda, South Africa", "CAT", "5:00 PM"],
+    ["Kenya, Uganda", "EAT", "6:00 PM"],
+    ["America: New York", "Eastern", "10:00 AM"],
+    ["America: Los Angeles", "Pacific", "7:00 AM"],
+  ],
   poster: "events/ncra-poster.jpg",
   posterAlt: "Citizens Parliament with Leone Voice. Host Leone Voice, co-host Andrew S. Boima, guest Emmanuel Sam Kpakra of the National Civil Registration Authority. Monday 28 December 2026, 3 PM Salone time, live on TikTok.",
   people: [
