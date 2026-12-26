@@ -150,7 +150,7 @@
     },
     async about() {
       return ["About", `<section class="band head"><div class="col"><h1>About Leone Voice</h1><p>Leone Voice is a news, culture and online TV platform for the Sierra Leone community.</p></div></section>
-        <section class="band body"><div class="col text"><p>We are the voice of the silent majority: the people who are talked about often and heard rarely.</p>
+        <section class="band body"><div class="col text"><img class="seal" src="brand/logo-560.webp" alt="The Leone Voice logo: a golden lion behind a microphone" width="280" height="280"><p>We are the voice of the silent majority: the people who are talked about often and heard rarely.</p>
         <h2>Why we are here</h2><p>For three reasons: to give news, to promote our culture, and to be a voice for people who are not being heard.</p>
         <h2>What guides us</h2><p>Inform, educate, empower. Everyone can take part, in English or Krio, by commenting on a post, joining a live show or sharing a story.</p>
         <p class="share"><a class="btn" href="#what-we-do">See what we do</a><a class="btn line" href="https://www.tiktok.com/@leonevoice" target="_blank" rel="noopener">Contact us on TikTok</a></p></div></section>`];
@@ -227,7 +227,7 @@
       }];
     },
     async studio() {
-      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=8"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=9"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
       return ["Studio", `${store.preview ? `<div class="band note-top"><p class="soon"><b>Preview.</b> Anything you add here stays in this browser. Visitors will not see it.</p></div>` : ""}<div id="studio"></div>`, () => LV_STUDIO($("#studio"))];
     },
   };

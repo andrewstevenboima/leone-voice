@@ -93,3 +93,5 @@ input,textarea,select{width:100%;min-height:48px;padding:10px 12px;font:16px/1.5
 .comments{margin-top:48px;font-size:17px}.comments h2{margin-top:0}.comments form{margin-top:32px}.comments .rows p{margin:8px 0 0}
 @media(max-width:700px){.work{grid-template-columns:minmax(0,1fr)}}
 .actions button{flex:auto;white-space:nowrap}.actions span,.actions b{min-width:auto;overflow-wrap:normal}@media(max-width:360px){.actions button{font-size:15px;gap:5px}}
+.foot .mark{display:block;margin-bottom:14px}.seal{display:block;height:auto;width:min(280px,70%);margin:0 auto 32px}
+@media(min-width:700px){.seal{float:right;width:240px;margin:0 0 24px 40px}}

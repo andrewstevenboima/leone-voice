@@ -1,6 +1,6 @@
 # Leone Voice
 
-Voice of the silent majority. Inform, educate, empower. A blog and online TV page for the Sierra Leone community.
+The voice of the silent majority. Inform, educate, empower. A blog and online TV page for the Sierra Leone community.
 
 Plain HTML, CSS and JavaScript with no build step. Stories, photos and messages are kept in Supabase.
 
@@ -58,7 +58,7 @@ After changing a script or `styles.css`, raise the `?v=` number in `index.html` 
 
 ## Brand
 
-Colours and the studio set in `brand.js` follow the backdrop used on the TikTok lives. The lion there and in `icon.svg` is a drawn stand-in: replace it with the original logo file.
+The official logo is in `brand/`. `logo.png` is the largest copy, cut out on a clear background; the others are smaller copies for the header, the studio set, browser tabs and link previews (`share.jpg`). Colours and the studio set in `brand.js` follow the backdrop used on the TikTok lives. After moving to a new domain, change the web address of the preview pictures in `index.html` and `ncra.html`.
 
 ## Known limit
 
