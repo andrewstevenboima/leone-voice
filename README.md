@@ -21,6 +21,7 @@ With `config.js` empty the site runs in preview mode: starter stories, and anyth
 4. Copy that user's ID and run this in the SQL Editor: `insert into public.editors values ('PASTE-USER-ID');`
 5. In `config.js`, paste the project URL and the **publishable** key. Never the secret or `service_role` key.
 6. Host the folder on GitHub Pages, Vercel or Netlify.
+7. When the site is ready for the public, remove the `X-Robots-Tag` line from `vercel.json`. It keeps the preview out of search engines.
 
 Then open `#studio`, sign in, and write the first story. The starter stories can be added as drafts from there. Check their facts and put them in your own words before publishing.
 
