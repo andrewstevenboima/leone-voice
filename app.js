@@ -79,12 +79,32 @@
   const tikTok = (u, live) => !u ? "" : phone ? `<a class="btn light" ${appLink(u)}>${live ? "Watch in the TikTok app" : "Follow in the TikTok app"}</a>${live ? ext(u, "Watch in browser", "btn ghost") : ""}` : ext(u, live ? "Watch on TikTok" : "Follow on TikTok", "btn light");
   const sendBand = `<section class="band green"><div class="split"><h2>Nobody asked you yet. We are asking.</h2><div><p>If something is happening in your community, or you have carried a story nobody wanted to hear, tell us. In English or Krio, with your name or without it.</p><a class="btn dark" href="#send">Send a story</a></div></div></section>`;
 
+  // ---------- the next show ----------
+  const EV = window.LV_EVENT, evStart = EV && Date.parse(EV.start), evEnd = EV && evStart + EV.hours * 36e5;
+  const evState = () => !EV || Date.now() >= evEnd ? "over" : Date.now() >= evStart ? "on" : "soon";
+  const countdown = () => {
+    const m = Math.max(0, Math.ceil((evStart - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, n = (x, w) => `${x} ${w}${x === 1 ? "" : "s"}`;
+    return "Starts in " + (d ? n(d, "day") + (h ? " and " + n(h, "hour") : "") : h ? n(h, "hour") + " and " + n(m % 60, "minute") : n(m, "minute"));
+  };
+  const localTime = () => new Date(evStart).getTimezoneOffset() ? `<br><small>${esc(new Date(evStart).toLocaleString("en-GB", { weekday: "long", hour: "numeric", minute: "2-digit", hour12: true }))} where you are</small>` : "";
+  const evShare = () => location.href.split("#")[0].replace(/[^/]*$/, "") + EV.share;
+  const invite = () => `Join Leone Voice live: ${EV.show}\n${EV.title}\n${EV.when}\nOn TikTok @leonevoice\n${evShare()}`;
+  const eventBand = (H, handle) => {
+    const st = evState(), tt = "https://www.tiktok.com/@" + (handle || "leonevoice");
+    return `<section class="band night event"><a href="${H === "h1" ? esc(EV.poster) : "#" + EV.id}"><img src="${esc(EV.poster)}" width="1088" height="1126" alt="${esc(EV.posterAlt)}"></a>
+      <div><p class="meta"><b class="on" id="evcount">${st === "soon" ? countdown() : st === "on" ? "On TikTok now" : "This show has ended"}</b></p><${H} class="h1">${esc(EV.show)}</${H}><p class="topic">${esc(EV.title)}</p><p><b>${esc(EV.when)}</b>${localTime()}</p><p>${esc(EV.about)}</p>
+      <p class="share">${tikTok(st === "on" ? tt + "/live" : tt, st === "on")}${st === "soon" ? `<a class="btn light" href="${esc(EV.calendar)}">Add to my calendar</a>` : ""}<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite())}">Invite on WhatsApp</a>${H === "h2" ? `<a class="btn ghost" href="#${EV.id}">Show details</a>` : ""}</p></div></section>`;
+  };
+  // Keeps the countdown right on a page left open, and switches the buttons when the show starts or ends.
+  let evSeen = evState();
+  setInterval(() => { if (evState() !== evSeen) { evSeen = evState(); if (["", "home", "tv", EV?.id].includes(location.hash.slice(1))) show(); } else if (evSeen === "soon" && $("#evcount")) $("#evcount").textContent = countdown(); }, 2e4);
+
   // ---------- pages ----------
   const pages = {
     async home() {
       const [posts, s] = await Promise.all([store.posts(), store.settings()]);
       const [lead, ...rest] = posts;
-      return ["", `<a class="stage" href="#tv">${LV_BRAND.stage(isLive(s))}</a>${isLive(s) ? `<a class="livebar" href="#tv"><b>Live now</b> ${esc(s.show_title || "Leone Voice TV")}<span>Watch</span></a>` : ""}
+      return ["", `<a class="stage" href="#tv">${LV_BRAND.stage(isLive(s))}</a>${isLive(s) ? `<a class="livebar" href="#tv"><b>Live now</b> ${esc(s.show_title || "Leone Voice TV")}<span>Watch</span></a>` : ""}${evState() !== "over" ? eventBand("h2", s.tiktok_handle) : ""}
         ${lead ? `<a class="lead" href="#story-${esc(lead.slug)}"><div class="pic">${pic(lead, 1)}</div><div class="words">${meta(lead)}<h2 class="h1">${esc(lead.title)}</h2><p>${intro(lead, 200)}</p><span class="btn light">Read the story</span></div></a>`
           : `<section class="band blue"><h1>The first story is on its way</h1><p>Leone Voice has just opened. Come back soon, or send us yours.</p></section>`}
         ${rest.length ? `<section class="band"><h2>Latest</h2>${grid(rest.slice(0, 9))}</section>` : ""}${sendBand}
@@ -103,6 +123,11 @@
         <p class="share"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.title + " " + url)}">Share on WhatsApp</a><a class="btn line" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Share on Facebook</a><button class="btn line" data-copy="${esc(url)}">Copy link</button></p></div></div></article>
         ${more.length ? `<section class="band tint"><h2>Read next</h2>${grid(more)}</section>` : ""}`];
     },
+    async event() {
+      const s = await store.settings();
+      return [EV.show, `${eventBand("h1", s.tiktok_handle)}<section class="band"><div class="split top-align"><div><h2>Who is talking</h2><ul class="rows">${EV.people.map(([r, n, d]) => `<li><small>${esc(r)}</small><b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ""}</li>`).join("")}</ul></div>
+        <div><h2>How to join</h2><ol class="steps"><li>Follow @leonevoice on TikTok, so you get a notice when the show starts.</li><li>Open the live at 3:00 PM Salone time on Monday.</li><li>Ask your question in the comments. Say your district, so the guest can answer for your area.</li></ol><p class="note">Do not post your NIN, ID number, phone number or birth date in the comments. Everyone can see them.</p></div></div></section>`];
+    },
     async tv() {
       const posts = await store.posts();
       let s = await store.settings();
@@ -111,11 +136,11 @@
       const live = real || demo, tt = tiktok(s), ttLive = live && (video(s.tiktok_live)?.on === "TikTok" ? link(s.tiktok_live).href : tt && tt + "/live"), shows = posts.filter(p => video(p.video));
       const on = live ? [video(s.youtube_live), video(s.facebook_live)].filter(v => v?.embed) : [];
       const tabs = on.length > 1 ? `<div class="pick" role="group" aria-label="Watch through">${on.map((v, i) => `<button data-pick="${i}" aria-pressed="${!i}">${v.on}</button>`).join("")}</div>` : "";
-      return ["TV", `<section class="band night tv"><div class="set">${on.length ? `<div id="player">${player(on[0], "Watch live")}</div>${tabs}` : ttLive ? `<a class="screen off tap" ${phone ? appLink(ttLive) : `href="${esc(ttLive)}" target="_blank" rel="noopener"`}>${LV_BRAND.set(true)}<span class="btn light">Watch live on TikTok</span></a>` : `<div class="screen off">${LV_BRAND.set(live)}</div>`}</div>
+      return ["TV", `${!live && evState() !== "over" ? eventBand("h2", s.tiktok_handle) : ""}<section class="band night tv"><div class="set">${on.length ? `<div id="player">${player(on[0], "Watch live")}</div>${tabs}` : ttLive ? `<a class="screen off tap" ${phone ? appLink(ttLive) : `href="${esc(ttLive)}" target="_blank" rel="noopener"`}>${LV_BRAND.set(true)}<span class="btn light">Watch live on TikTok</span></a>` : `<div class="screen off">${LV_BRAND.set(live)}</div>`}</div>
         <div><p class="meta">${live ? '<b class="on">Live now</b>' : "<b>Leone Voice TV</b>"}</p><h1>${live ? esc(s.show_title || "Leone Voice TV") : "The next show starts here"}</h1>
         <p>${live ? on.length ? "Tap the screen to watch here. No account needed." : "Open the show to watch and comment." : s.next_show ? "Next show: " + esc(s.next_show) : "When we go live, you can watch on this page. The date of the next show will appear here."}</p>
         <p class="share">${tikTok(live ? ttLive : tt, live)}${ext(ytPage(s), "YouTube channel", "btn light")}${ext(fbPage(s), "Facebook page", "btn light")}</p>
-        ${store.preview && !real ? `<p><button class="btn ghost" id="demo">${demo ? "End the sample show" : "Preview: see a live show"}</button></p>` : ""}</div></section>
+        ${store.preview && !real && location.hash === "#tv-demo" ? `<p><button class="btn ghost" id="demo">${demo ? "End the sample show" : "Preview: see a live show"}</button></p>` : ""}</div></section>
         <section class="band"><h2>Watch again</h2>${shows.length ? grid(shows) : "<p>Recordings appear here after each show.</p>"}</section>`, () => {
         if ($("#demo")) $("#demo").onclick = () => { demoLive = !demoLive; show(); };
         document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
@@ -126,12 +151,12 @@
     },
     async send() {
       return ["Send a story", `<section class="band green"><h1>Send us your story</h1><p>News, culture, or something that needs to be heard. English or Krio, both are welcome.</p></section>
-        <section class="band"><form id="tip" class="col"><label for="tip-msg">What happened, or what do you want to say?</label><textarea id="tip-msg" name="message" rows="8" required minlength="10" maxlength="5000"></textarea>
+        <section class="band"><form id="tip" class="col">${store.preview ? `<p class="soon"><b>This form is not open yet.</b> Nothing you type here reaches us. For now, message <a href="https://www.tiktok.com/@leonevoice" target="_blank" rel="noopener">@leonevoice on TikTok</a>.</p>` : ""}<label for="tip-msg">What happened, or what do you want to say?</label><textarea id="tip-msg" name="message" rows="8" required minlength="10" maxlength="5000"></textarea>
         <label for="tip-place">Where? (optional)</label><input id="tip-place" name="place" maxlength="120" placeholder="Town, district or street">
         <label for="tip-name">Your name (optional)</label><input id="tip-name" name="name" maxlength="120" autocomplete="name"><label for="tip-contact">Phone, WhatsApp or email (optional)</label><input id="tip-contact" name="contact" maxlength="200">
         <p class="trap" aria-hidden="true"><label for="tip-web">Leave this empty</label><input id="tip-web" name="web" tabindex="-1" autocomplete="off"></p>
         <p class="note">Only Leone Voice editors can read this. If being identified could harm you, leave out your name, your contact and any detail that points to you. No website can promise complete anonymity.</p>
-        <button class="btn">Send to Leone Voice</button><p class="status" role="status"></p></form></section>`, () => {
+        <button class="btn"${store.preview ? " disabled" : ""}>Send to Leone Voice</button><p class="status" role="status"></p></form></section>`, () => {
         const f = $("#tip"), out = f.querySelector(".status");
         f.onsubmit = async e => {
           e.preventDefault(); if (f.web.value) return;
@@ -145,7 +170,7 @@
       }];
     },
     async studio() {
-      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=2"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=3"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
       return ["Studio", `<div id="studio"></div>`, () => LV_STUDIO($("#studio"))];
     },
   };
@@ -158,7 +183,7 @@
     const mine = ++turn, name = h || "home";
     let page;
     try {
-      page = name in CATS ? await pages.category(name) : name.startsWith("story-") ? await pages.story(name.slice(6)) : ["tv", "send", "studio"].includes(name) ? await pages[name]() : await pages.home();
+      page = name in CATS ? await pages.category(name) : name.startsWith("story-") ? await pages.story(name.slice(6)) : ["tv", "send", "studio"].includes(name) ? await pages[name]() : name === "tv-demo" ? await pages.tv() : EV && name === EV.id ? await pages.event() : await pages.home();
     } catch (e) {
       console.error(e);
       page = ["Not loaded", `<section class="band"><h1>We couldn't load this page</h1><p>Check your connection, then try again.</p><button class="btn" id="again">Try again</button></section>`, () => { $("#again").onclick = show; }];

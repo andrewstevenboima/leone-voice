@@ -42,6 +42,10 @@ The website does not send video itself. A streaming tool (Restream, StreamYard, 
 - TikTok decides which accounts get LIVE and a stream key. Check in TikTok LIVE Center.
 - Check the current plan of the streaming tool: sending to several places at once is often a paid feature.
 
+## The next show
+
+`event.js` holds the next show. It appears on the front page and TV page, and disappears two hours after it starts. Share `ncra.html`, not the front page: WhatsApp and Facebook then show the poster. Copy that file for each new show. `#tv-demo` shows a sample live show while the site is in preview.
+
 ## Changing files
 
 After changing a script or `styles.css`, raise the `?v=` number in `index.html` (and in `app.js` for `studio.js`), so visitors do not get a mix of old and new files.
