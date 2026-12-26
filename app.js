@@ -86,13 +86,13 @@
     const m = Math.max(0, Math.ceil((evStart - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, n = (x, w) => `${x} ${w}${x === 1 ? "" : "s"}`;
     return "Starts in " + (d ? n(d, "day") + (h ? " and " + n(h, "hour") : "") : h ? n(h, "hour") + " and " + n(m % 60, "minute") : n(m, "minute"));
   };
-  const localTime = () => new Date(evStart).getTimezoneOffset() ? `<br><small>${esc(new Date(evStart).toLocaleString("en-GB", { weekday: "long", hour: "numeric", minute: "2-digit", hour12: true }))} where you are</small>` : "";
+  const times = () => `<ul class="times">${EV.times.map(([z, t]) => `<li><b>${esc(t)}</b> ${esc(z)}</li>`).join("")}</ul>`;
   const evShare = () => location.href.split("#")[0].replace(/[^/]*$/, "") + EV.share;
   const invite = () => `Join Leone Voice live: ${EV.show}\n${EV.title}\n${EV.when}\nOn TikTok @leonevoice\n${evShare()}`;
   const eventBand = (H, handle) => {
     const st = evState(), tt = "https://www.tiktok.com/@" + (handle || "leonevoice");
     return `<section class="band night event"><a href="${H === "h1" ? esc(EV.poster) : "#" + EV.id}"><img src="${esc(EV.poster)}" width="1088" height="1126" alt="${esc(EV.posterAlt)}"></a>
-      <div><p class="meta"><b class="on" id="evcount">${st === "soon" ? countdown() : st === "on" ? "On TikTok now" : "This show has ended"}</b></p><${H} class="h1">${esc(EV.show)}</${H}><p class="topic">${esc(EV.title)}</p><p><b>${esc(EV.when)}</b>${localTime()}</p><p>${esc(EV.about)}</p>
+      <div><p class="meta"><b class="on" id="evcount">${st === "soon" ? countdown() : st === "on" ? "On TikTok now" : "This show has ended"}</b></p><${H} class="h1">${esc(EV.show)}</${H}><p class="topic">${esc(EV.title)}</p><p><b>${esc(EV.when)}</b></p>${times()}<p>${esc(EV.about)}</p>
       <p class="share">${tikTok(st === "on" ? tt + "/live" : tt, st === "on")}${st === "soon" ? `<a class="btn light" href="${esc(EV.calendar)}">Add to my calendar</a>` : ""}<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite())}">Invite on WhatsApp</a>${H === "h2" ? `<a class="btn ghost" href="#${EV.id}">Show details</a>` : ""}</p></div></section>`;
   };
   // Keeps the countdown right on a page left open, and switches the buttons when the show starts or ends.
@@ -170,7 +170,7 @@
       }];
     },
     async studio() {
-      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=3"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=4"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
       return ["Studio", `<div id="studio"></div>`, () => LV_STUDIO($("#studio"))];
     },
   };
