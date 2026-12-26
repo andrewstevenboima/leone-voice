@@ -82,22 +82,23 @@
   // ---------- the next show ----------
   const EV = window.LV_EVENT, evStart = EV && Date.parse(EV.start), evEnd = EV && evStart + EV.hours * 36e5;
   const evState = () => !EV || Date.now() >= evEnd ? "over" : Date.now() >= evStart ? "on" : "soon";
-  const countdown = () => {
-    const m = Math.max(0, Math.ceil((evStart - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, n = (x, w) => `${x} ${w}${x === 1 ? "" : "s"}`;
-    return "Starts in " + (d ? n(d, "day") + (h ? " and " + n(h, "hour") : "") : h ? n(h, "hour") + " and " + n(m % 60, "minute") : n(m, "minute"));
+  const clock = () => {
+    const t = Math.max(0, Math.ceil((evStart - Date.now()) / 1000));
+    return [[Math.floor(t / 86400), "day"], [Math.floor(t / 3600) % 24, "hour"], [Math.floor(t / 60) % 60, "minute"], [t % 60, "second"]];
   };
+  const countdown = () => clock().map(([x, w]) => `<span><b>${String(x).padStart(2, "0")}</b><small>${w}${x === 1 ? "" : "s"}</small></span>`).join("");
   const times = () => `<ul class="times">${EV.times.map(([z, t]) => `<li><b>${esc(t)}</b> ${esc(z)}</li>`).join("")}</ul>`;
   const evShare = () => location.href.split("#")[0].replace(/[^/]*$/, "") + EV.share;
   const invite = () => `Join Leone Voice live: ${EV.show}\n${EV.title}\n${EV.when}\nOn TikTok @leonevoice\n${evShare()}`;
   const eventBand = (H, handle) => {
     const st = evState(), tt = "https://www.tiktok.com/@" + (handle || "leonevoice");
     return `<section class="band night event"><a href="${H === "h1" ? esc(EV.poster) : "#" + EV.id}"><img src="${esc(EV.poster)}" width="1088" height="1126" alt="${esc(EV.posterAlt)}"></a>
-      <div><p class="meta"><b class="on" id="evcount">${st === "soon" ? countdown() : st === "on" ? "On TikTok now" : "This show has ended"}</b></p><${H} class="h1">${esc(EV.show)}</${H}><p class="topic">${esc(EV.title)}</p><p><b>${esc(EV.when)}</b></p>${times()}<p>${esc(EV.about)}</p>
+      <div>${st === "soon" ? `<p class="startsin">Live show starts in</p><div class="clock" id="evcount" role="timer">${countdown()}</div>` : `<p class="meta"><b class="on">${st === "on" ? "On TikTok now" : "This show has ended"}</b></p>`}<${H} class="h1">${esc(EV.show)}</${H}><p class="topic">${esc(EV.title)}</p><p><b>${esc(EV.when)}</b></p>${times()}<p>${esc(EV.about)}</p>
       <p class="share">${tikTok(st === "on" ? tt + "/live" : tt, st === "on")}${st === "soon" ? `<a class="btn light" href="${esc(EV.calendar)}">Add to my calendar</a>` : ""}<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite())}">Invite on WhatsApp</a>${H === "h2" ? `<a class="btn ghost" href="#${EV.id}">Show details</a>` : ""}</p></div></section>`;
   };
   // Keeps the countdown right on a page left open, and switches the buttons when the show starts or ends.
   let evSeen = evState();
-  setInterval(() => { if (evState() !== evSeen) { evSeen = evState(); if (["", "home", "tv", EV?.id].includes(location.hash.slice(1))) show(); } else if (evSeen === "soon" && $("#evcount")) $("#evcount").textContent = countdown(); }, 2e4);
+  setInterval(() => { if (evState() !== evSeen) { evSeen = evState(); if (["", "home", "tv", EV?.id].includes(location.hash.slice(1))) show(); } else if (evSeen === "soon" && $("#evcount")) $("#evcount").innerHTML = countdown(); }, 1000);
 
   // ---------- pages ----------
   const pages = {
@@ -170,7 +171,7 @@
       }];
     },
     async studio() {
-      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=5"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=6"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
       return ["Studio", `<div id="studio"></div>`, () => LV_STUDIO($("#studio"))];
     },
   };
