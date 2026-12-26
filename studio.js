@@ -39,10 +39,10 @@ window.LV_STUDIO = async root => {
     if (!store.preview) try {
       if (!await store.isEditor()) { await store.logout(); note = "This account is not on the editors list yet. See step 4 in the README."; return login(); }
     } catch (e) { if (!store.signedIn()) { note = fail(e); return login(); } root.innerHTML = `<section class="band"><h1>Studio</h1><p>${esc(fail(e))}</p></section>`; return; }
-    root.innerHTML = `<section class="band blue"><h1>Studio</h1><nav class="tabs" aria-label="Studio">${[["stories", "Stories"], ["live", "Go live"], ["tips", "Sent in"]].map(([k, t]) => `<button data-tab="${k}"${k === tab ? ' aria-current="page"' : ""}>${t}</button>`).join("")}${store.preview ? "" : '<button id="out">Sign out</button>'}</nav></section><section class="band" id="desk"><p>Loading…</p></section>`;
+    root.innerHTML = `<section class="band blue"><h1>Studio</h1><nav class="tabs" aria-label="Studio">${[["stories", "Stories"], ["live", "Go live"], ["comments", "Comments"], ["tips", "Sent in"]].map(([k, t]) => `<button data-tab="${k}"${k === tab ? ' aria-current="page"' : ""}>${t}</button>`).join("")}${store.preview ? "" : '<button id="out">Sign out</button>'}</nav></section><section class="band" id="desk"><p>Loading…</p></section>`;
     root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
     if ($("#out")) $("#out").onclick = async () => { await store.logout(); draw(); };
-    try { await { stories, live, tips }[tab](); } catch (e) { if ($("#desk")) $("#desk").innerHTML = `<p>${esc(fail(e))}</p>`; }
+    try { await { stories, live, comments, tips }[tab](); } catch (e) { if ($("#desk")) $("#desk").innerHTML = `<p>${esc(fail(e))}</p>`; }
   }
 
   // Delete needs a second tap.
@@ -121,6 +121,13 @@ window.LV_STUDIO = async root => {
       say("Saving…");
       try { await store.saveSettings(row); note = { on: 'The show is on the site. <a href="#tv">See the TV page</a>', off: "The live show has ended.", save: "Saved." }[act]; draw(); } catch (err) { say(fail(err)); }
     };
+  }
+
+  async function comments() {
+    const [all, posts] = await Promise.all([store.allComments(), store.posts(true)]), l = [...all.filter(c => c.status === "pending"), ...all.filter(c => c.status !== "pending")];
+    $("#desk").innerHTML = `<h2>Comments</h2><p>Readers see a comment only after you approve it.</p>${l.length ? `<ul class="rows col">${l.map((c, i) => `<li><b>${esc(c.name)}</b><small>${c.status === "pending" ? "Waiting for you" : "On the site"}, ${esc(day(c.created_at))}, on: ${esc(posts.find(p => p.id === c.post_id)?.title || "a deleted post")}</small><p class="pre">${esc(c.message)}</p><p>${c.status === "pending" ? `<button data-ok="${i}">Approve</button>` : ""}<button data-del="${i}">Delete</button></p></li>`).join("")}</ul>` : "<p>No comments yet.</p>"}`;
+    root.querySelectorAll("[data-ok]").forEach(b => b.onclick = async () => { b.disabled = true; try { await store.approve(l[b.dataset.ok].id); draw(); } catch (e) { b.disabled = false; b.textContent = fail(e); } });
+    root.querySelectorAll("[data-del]").forEach(b => twice(b, () => store.removeComment(l[b.dataset.del].id)));
   }
 
   async function tips() {

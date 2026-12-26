@@ -1,6 +1,16 @@
 // Evergreen starter stories. They were drafted to fill the preview, so an
 // editor should check and rewrite them before publishing under a real byline.
 window.LV_STARTERS = [
+  { slug: "citizens-parliament-ncra", category: "announcements", published_at: "2026-12-26T15:00:00Z", photo: "events/ncra-poster.jpg", photo_caption: "Citizens Parliament with Leone Voice, Monday 28 December 2026, 3:00 PM Salone time, live on TikTok.", title: "Public invitation: Citizens Parliament on NCRA, Monday 28 December",
+    body: `Join Leone Voice, co-host Andrew S. Boima and our special guest, Emmanuel Sam Kpakra, Deputy Director of Information, Education and Communication at NCRA, for a discussion on the National Civil Registration Authority: services, challenges and the way forward.
+
+## When and where
+
+Monday, 28 December 2026, 3:00 PM Salone time (GMT). Live on TikTok: @leonevoice
+
+## Take part
+
+Come with your questions, share your views, and be part of the conversation. Together, let your voice be heard!` },
   { slug: "cotton-tree", category: "culture", art: "tree", title: "The Cotton Tree fell. Freetown still gathers around it.",
     body: `For generations, the Cotton Tree was how you gave directions in Freetown. It stood at the heart of the city, a giant kapok that appeared on banknotes and in nearly every story the city told about itself.
 

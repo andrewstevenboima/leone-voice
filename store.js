@@ -12,7 +12,13 @@
     try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
   };
   const newest = (a, b) => String(b.published_at || "9").localeCompare(String(a.published_at || "9"));
-  const starters = () => window.LV_STARTERS.map(s => ({ author: "Leone Voice", photo: "", photo_caption: "", audio: "", video: "", status: "published", ...s, id: s.slug, published_at: null, starter: true }));
+  const starters = () => window.LV_STARTERS.map(s => ({ author: "Leone Voice", photo: "", photo_caption: "", audio: "", video: "", status: "published", published_at: null, ...s, id: s.slug, starter: !s.published_at }));
+  // A browser that already saved posts still gets the first announcement, once.
+  const saved = () => {
+    const l = get("lv-posts", null); if (!l) return starters();
+    if (!get("lv-v2", 0)) { set("lv-v2", 1); l.push(...starters().filter(s => !s.starter && !l.some(p => p.id === s.id))); set("lv-posts", l); }
+    return l;
+  };
 
   // Preview keeps uploaded audio and video in this browser's file database.
   const files = mode => new Promise((ok, no) => {
@@ -26,9 +32,9 @@
   const preview = {
     preview: true,
     signedIn: () => true,
-    async posts(all) { return get("lv-posts", starters()).filter(p => all || p.status === "published").sort((a, b) => !!a.starter - !!b.starter || newest(a, b)); },
+    async posts(all) { return saved().filter(p => all || p.status === "published").sort((a, b) => !!a.starter - !!b.starter || newest(a, b)); },
     async save(p) {
-      const list = get("lv-posts", starters());
+      const list = saved(); set("lv-v2", 1);
       const i = list.findIndex(x => x.id === p.id);
       const row = { ...(list[i] || { id: "p" + Date.now() }), ...p };
       if (!row.id) row.id = "p" + Date.now();
@@ -36,12 +42,19 @@
       if (!set("lv-posts", list)) throw new Error("This browser's storage is full. Try a story without a photo.");
       return row;
     },
-    async remove(id) { set("lv-posts", get("lv-posts", starters()).filter(p => p.id !== id)); },
+    async remove(id) { const l = saved(); set("lv-v2", 1); set("lv-posts", l.filter(p => p.id !== id)); },
     async settings() { return { ...EMPTY, tiktok_handle: "leonevoice", ...get("lv-settings", {}) }; },
     async saveSettings(s) { set("lv-settings", { ...await this.settings(), ...s }); },
     async sendTip(t) { set("lv-tips", [{ ...t, id: "t" + Date.now(), created_at: new Date().toISOString() }, ...get("lv-tips", [])]); },
     async tips() { return get("lv-tips", []); },
     async removeTip(id) { set("lv-tips", get("lv-tips", []).filter(t => t.id !== id)); },
+    async likes(id) { const mine = !!get("lv-likes", {})[id]; return { count: +mine, mine }; },
+    async like(id, on) { set("lv-likes", { ...get("lv-likes", {}), [id]: on }); return this.likes(id); },
+    async comments(id) { return get("lv-comments", []).filter(c => c.post_id === id && c.status === "approved"); },
+    async comment(c) { if (!set("lv-comments", [...get("lv-comments", []), { ...c, id: "c" + Date.now(), status: "pending", created_at: new Date().toISOString() }])) throw new Error("This browser's storage is full."); },
+    async allComments() { return get("lv-comments", []).reverse(); },
+    async approve(id) { set("lv-comments", get("lv-comments", []).map(c => c.id === id ? { ...c, status: "approved" } : c)); },
+    async removeComment(id) { set("lv-comments", get("lv-comments", []).filter(c => c.id !== id)); },
     async uploadMedia(file) { const id = "idb:" + Date.now() + "-" + file.size; await done((await files("readwrite")).put(file, id)); return id; },
     async src(u) { if (!/^idb:/.test(u)) return u; try { const f = await done((await files("readonly")).get(u)); return f ? URL.createObjectURL(f) : ""; } catch { return ""; } },
     upload: blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); }),
@@ -75,6 +88,9 @@
   const one = { Prefer: "return=representation" };
   // PostgREST reports a write blocked by the rules as "no rows changed", not as an error.
   const changed = rows => { if (!rows?.length) throw new Error("Not saved. This account is not on the editors list."); return rows[0]; };
+  // A random number kept in this browser, so one visitor counts as one like. It says nothing about who they are.
+  const visitor = () => { let v = get("lv-visitor", ""); if (!v) set("lv-visitor", v = crypto.randomUUID()); return v; };
+  const rpc = (f, body) => call("/rest/v1/rpc/" + f, { method: "POST", body, auth: false });
   const remote = {
     preview: false,
     signedIn: () => !!session,
@@ -93,6 +109,13 @@
     sendTip: t => call("/rest/v1/tips", { method: "POST", body: t, headers: { Prefer: "return=minimal" }, auth: false }),
     tips: () => call("/rest/v1/tips?select=*&order=created_at.desc&limit=200"),
     async removeTip(id) { changed(await call("/rest/v1/tips?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: one })); },
+    likes: id => rpc("post_likes", { post: id, visitor: visitor() }),
+    like: (id, on) => rpc("set_like", { post: id, visitor: visitor(), liked: on }),
+    comments: id => call("/rest/v1/comments?select=id,name,message,created_at&status=eq.approved&order=created_at&limit=300&post_id=eq." + encodeURIComponent(id), { auth: false }),
+    comment: c => call("/rest/v1/comments", { method: "POST", body: c, headers: { Prefer: "return=minimal" }, auth: false }),
+    allComments: () => call("/rest/v1/comments?select=*&order=created_at.desc&limit=300"),
+    async approve(id) { changed(await call("/rest/v1/comments?id=eq." + encodeURIComponent(id), { method: "PATCH", body: { status: "approved" }, headers: one })); },
+    async removeComment(id) { changed(await call("/rest/v1/comments?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: one })); },
     src: async u => u,
     uploadMedia(file, ext) { return this.upload(file, ext); },
     async upload(blob, ext = "jpg") {

@@ -6,10 +6,12 @@ Plain HTML, CSS and JavaScript with no build step. Stories, photos and messages 
 
 | Page | What it does |
 |---|---|
-| `#home` `#news` `#culture` `#voices` | Stories |
+| `#home` | Front page |
+| `#about` `#what-we-do` | Who Leone Voice is, and its work. The text is in `app.js` |
+| `#news` | Every post: news, announcements, culture and voices, with filters. Readers can like, comment and share |
 | `#tv` | Live show, next show and recordings |
 | `#send` | Anyone can send a story, with or without a name |
-| `#studio` | Editors write stories, switch the live show on, and read what was sent in |
+| `#studio` | Editors write stories, switch the live show on, approve comments, and read what was sent in |
 
 With `config.js` empty the site runs in preview mode: starter stories, and anything added stays in that one browser. **Do not share it as a public site in that state**, because messages sent in reach nobody.
 
@@ -30,6 +32,10 @@ Then open `#studio`, sign in, and write the first story. The starter stories can
 Open `#studio`, write the headline and text, add a photo, audio or video if there is one, then tap **Publish**. It appears at the top of the front page straight away.
 
 Paste a YouTube, Facebook or TikTok link for most videos. Uploaded audio and clips are limited to 25 MB each, and every play uses the Supabase plan's monthly data allowance.
+
+## Likes and comments
+
+Visitors need no account. A comment appears after an editor approves it in **Studio > Comments**, which keeps out spam, insults and private details. Likes count once per browser, so treat the number as a guide, not a vote. In preview both stay on the visitor's own device.
 
 ## Go live on YouTube, Facebook and TikTok together
 
