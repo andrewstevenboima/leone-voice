@@ -57,7 +57,7 @@ window.LV_STUDIO = async root => {
     $("#desk").innerHTML = `<div class="desk"><form id="story"><h2>${editing ? "Edit story" : "Write a story"}</h2>
       ${field("st-title", "Headline", p.title, 'required maxlength="160"')}
       <label for="st-cat">Section</label><select id="st-cat">${Object.entries(CATS).map(([k, [t]]) => `<option value="${k}"${k === p.category ? " selected" : ""}>${t}</option>`).join("")}</select>
-      <label for="st-body">Story</label><p class="hint">Leave an empty line between paragraphs. Start a line with ## for a subheading, or &gt; for a quote.</p><textarea id="st-body" rows="12" required maxlength="40000">${esc(p.body)}</textarea>
+      <label for="st-body">Story</label><p class="hint">Leave an empty line between paragraphs. Start a line with ## for a subheading, &gt; for a quote, or - for a list.</p><textarea id="st-body" rows="12" required maxlength="40000">${esc(p.body)}</textarea>
       <label for="st-photo">Photo (optional)</label><p class="hint">${p.photo ? "This story has a photo. Choose another to replace it." : "It is made smaller, and its hidden location data is removed."}</p><input id="st-photo" type="file" accept="image/*">
       ${p.photo ? '<label class="tick"><input type="checkbox" id="st-nophoto"> Remove the photo</label>' : ""}
       ${field("st-caption", "What the photo shows", p.photo_caption, 'maxlength="240"')}
@@ -90,7 +90,7 @@ window.LV_STUDIO = async root => {
       } catch (err) { bs.forEach(b => b.disabled = false); say(fail(err)); }
     };
     if ($("#stop")) $("#stop").onclick = () => { editing = null; draw(); };
-    if ($("#seed")) $("#seed").onclick = async e => { e.target.disabled = true; try { for (const { art, ...s } of LV_STARTERS) await store.save({ ...s, author: "Leone Voice", status: "draft" }); draw(); } catch (err) { say(fail(err)); } };
+    if ($("#seed")) $("#seed").onclick = async e => { e.target.disabled = true; try { for (const { art, share, ...s } of LV_STARTERS) await store.save({ ...s, author: "Leone Voice", status: "draft" }); draw(); } catch (err) { say(fail(err)); } };
     root.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { editing = list[b.dataset.edit]; draw().then(() => scrollTo(0, 0)); });
     root.querySelectorAll("[data-del]").forEach(b => twice(b, () => { const x = list[b.dataset.del]; if (editing?.id === x.id) editing = null; return store.remove(x.id); }));
   }

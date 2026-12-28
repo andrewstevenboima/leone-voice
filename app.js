@@ -61,6 +61,7 @@
   const grid = l => `<div class="grid">${l.map(card).join("")}</div>`;
   const body = t => esc(String(t).replace(/\r/g, "")).split(/\n{2,}|\n(?=## |&#62; )|(?<=^## .*)\n/m).filter(s => s.trim()).map(s => {
     const h = s.replace(/https:\/\/[^\s<]+[^\s<.,;:!?)&#]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/\n/g, "<br>");
+    if (s.split("\n").every(x => x.startsWith("- "))) return `<ul>${h.split("<br>").map(x => `<li>${x.slice(2)}</li>`).join("")}</ul>`;
     return s.startsWith("## ") ? `<h2>${h.slice(3)}</h2>` : s.startsWith("&#62; ") ? `<blockquote>${h.slice(6)}</blockquote>` : `<p>${h}</p>`;
   }).join("");
   // A forgotten switch must not say "live" for days: it lapses after 8 hours.
@@ -97,7 +98,7 @@
     return `<section class="band"><div class="event"><a href="${full ? esc(EV.poster) : "#" + EV.id}"><img src="${esc(EV.poster)}" width="1088" height="1126" alt="${esc(EV.posterAlt)}"></a>
       <div><p class="meta">${st === "on" ? '<b class="on">On TikTok now</b>' : `<b>${st === "soon" ? "Next live show" : "This show has ended"}</b>`}</p><${H} class="h1">${esc(EV.show)}</${H}><p class="topic">${esc(EV.title)}</p>
       <p class="when"><b>${esc(EV.date)}</b><br>${esc(EV.time)}</p>${st === "soon" ? `<div class="clock" id="evcount" role="timer" aria-label="Time until the show">${countdown()}</div>` : ""}
-      ${full ? `<p>${esc(EV.about)}</p>` : ""}<p class="share">${tikTok(st === "on" ? tt + "/live" : tt, st === "on", "btn", "btn line")}${full ? `${st === "soon" ? `<a class="btn line" href="${esc(EV.calendar)}">Add to my calendar</a>` : ""}<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite())}">Invite on WhatsApp</a>` : `<a class="btn line" href="#${EV.id}">Show details</a>`}</p>
+      ${full && st !== "over" ? `<p>${esc(EV.about)}</p>` : ""}<p class="share">${tikTok(st === "on" ? tt + "/live" : tt, st === "on", "btn", "btn line")}${full ? `${st === "soon" ? `<a class="btn line" href="${esc(EV.calendar)}">Add to my calendar</a>` : ""}${st !== "over" ? `<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite())}">Invite on WhatsApp</a>` : EV.result ? `<a class="btn line" href="#story-${esc(EV.result)}">Read what we learned</a>` : ""}` : `<a class="btn line" href="#${EV.id}">Show details</a>`}</p>
       ${full || st !== "soon" ? "" : `<details><summary>Time in other countries</summary>${times()}</details>`}</div></div></section>`;
   };
   // Keeps the countdown right on a page left open, and switches the buttons when the show starts or ends.
@@ -168,7 +169,7 @@
     async story(slug) {
       const all = await store.posts(), p = all.find(x => x.slug === slug);
       if (!p) return ["Story not found", `<section class="band"><h1>We can't find that story</h1><p>It may have been moved or taken down. <a href="#home">See the latest stories</a></p></section>`];
-      const url = location.href.split("#")[0] + "#story-" + p.slug, v = video(p.video), [au, vf] = await Promise.all([store.src(p.audio || ""), v?.file ? store.src(p.video) : ""]), more = all.filter(x => x !== p).slice(0, 3);
+      const site = location.href.split("#")[0], url = /^[\w-]+\.html$/.test(p.share || "") ? site.replace(/[^/]*$/, "") + p.share : site + "#story-" + p.slug, v = video(p.video), [au, vf] = await Promise.all([store.src(p.audio || ""), v?.file ? store.src(p.video) : ""]), more = all.filter(x => x !== p).slice(0, 3);
       return [p.title, `<article><header class="band head"><div class="col">${meta(p)}<h1>${esc(p.title)}</h1><p>By ${esc(p.author || "Leone Voice")}</p></div></header>
         <div class="hero">${pic(p, 1)}</div><div class="band"><div class="col text">${safePhoto(p.photo) && p.photo_caption ? `<p class="cap">${esc(p.photo_caption)}</p>` : ""}${v?.file ? vf ? `<video class="file" controls playsinline preload="none" src="${esc(vf)}"></video>` : "" : v ? player(v, "Play the video") : ""}${/^(https|blob):/.test(au) ? `<p class="listen"><b>Listen</b><audio controls preload="none" src="${esc(au)}"></audio></p>` : ""}${body(p.body)}
         <div class="actions"><button id="like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3z"/></svg><span>Like</span> <b id="likes"></b></button><button id="tocomment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4.5 4v-4H4z"/></svg><span>Comment</span> <b id="ccount"></b></button><button id="share" aria-expanded="false" aria-controls="sharebox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v8h14v-8"/></svg><span>Share</span></button></div>
@@ -182,8 +183,8 @@
     },
     async event() {
       const s = await store.settings();
-      return [EV.show, `${eventBand("h1", s.tiktok_handle, true)}<section class="band ruled"><div class="cols"><div><h2>Show times</h2>${times()}</div><div><h2>Speakers</h2><ul class="rows">${EV.people.map(([r, n, d]) => `<li><small>${esc(r)}</small><b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ""}</li>`).join("")}</ul></div>
-        <div><h2>How to join</h2><ol class="steps"><li>Follow @leonevoice on TikTok, so you get a notice when the show starts.</li><li>Open the live at 3:00 PM Salone time on Monday.</li><li>Ask your question in the comments. Say your district, so the guest can answer for your area.</li></ol><p class="note">Do not post your NIN, ID number, phone number or birth date in the comments. Everyone can see them.</p></div></div></section>`];
+      return [EV.show, `${eventBand("h1", s.tiktok_handle, true)}<section class="band ruled"><div class="cols">${evState() === "over" ? "" : `<div><h2>Show times</h2>${times()}</div>`}<div><h2>Speakers</h2><ul class="rows">${EV.people.map(([r, n, d]) => `<li><small>${esc(r)}</small><b>${esc(n)}</b>${d ? `<small>${esc(d)}</small>` : ""}</li>`).join("")}</ul></div>
+        ${evState() === "over" ? "" : `<div><h2>How to join</h2><ol class="steps"><li>Follow @leonevoice on TikTok, so you get a notice when the show starts.</li><li>Open the live at 3:00 PM Salone time on Monday.</li><li>Ask your question in the comments. Say your district, so the guest can answer for your area.</li></ol><p class="note">Do not post your NIN, ID number, phone number or birth date in the comments. Everyone can see them.</p></div>`}</div></section>`];
     },
     async tv() {
       const posts = await store.posts();
@@ -227,7 +228,7 @@
       }];
     },
     async studio() {
-      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=9"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+      if (!window.LV_STUDIO) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "studio.js?v=10"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
       return ["Studio", `${store.preview ? `<div class="band note-top"><p class="soon"><b>Preview.</b> Anything you add here stays in this browser. Visitors will not see it.</p></div>` : ""}<div id="studio"></div>`, () => LV_STUDIO($("#studio"))];
     },
   };

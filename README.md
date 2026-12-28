@@ -33,6 +33,8 @@ Open `#studio`, write the headline and text, add a photo, audio or video if ther
 
 Paste a YouTube, Facebook or TikTok link for most videos. Uploaded audio and clips are limited to 25 MB each, and every play uses the Supabase plan's monthly data allowance.
 
+Until the database is connected, posts everyone can see are added in `starters.js` with a `published_at` date. For a WhatsApp preview of one post, copy `ncra-id-costs.html`, change its words, picture and link, and name it in the post as `share`.
+
 ## Likes and comments
 
 Visitors need no account. A comment appears after an editor approves it in **Studio > Comments**, which keeps out spam, insults and private details. Likes count once per browser, so treat the number as a guide, not a vote. In preview both stay on the visitor's own device.

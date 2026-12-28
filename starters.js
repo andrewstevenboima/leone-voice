@@ -1,6 +1,23 @@
 // Evergreen starter stories. They were drafted to fill the preview, so an
 // editor should check and rewrite them before publishing under a real byline.
 window.LV_STARTERS = [
+  { slug: "ncra-id-costs", category: "news", published_at: "2026-12-28T19:10:00Z", share: "ncra-id-costs.html", photo: "events/ncra-id-costs.jpg", photo_caption: "ID card costs given by NCRA on Citizens Parliament, 28 December 2026.", title: "NCRA outlines ID costs on Citizens Parliament",
+    body: `Registering for a National ID is free, but applying for the card costs NLe165, the National Civil Registration Authority (NCRA) said on Citizens Parliament with Leone Voice.
+
+## What it costs
+
+- National ID registration: free
+- National ID card application: NLe165
+- ECOWAS ID for Sierra Leoneans: NLe280
+- ECOWAS ID for non-Sierra Leoneans: NLe465
+
+## If you lose your card
+
+First get a police clearance. Then report to NCRA for a replacement.
+
+## If your data is wrong
+
+It can only be corrected at the NCRA headquarters in Freetown.` },
   { slug: "citizens-parliament-ncra", category: "announcements", published_at: "2026-12-26T15:00:00Z", photo: "events/ncra-poster.jpg", photo_caption: "Citizens Parliament with Leone Voice, Monday 28 December 2026, 3:00 PM Salone time, live on TikTok.", title: "Public invitation: Citizens Parliament on NCRA, Monday 28 December",
     body: `Join Leone Voice, co-host Andrew S. Boima and our special guest, Emmanuel Sam Kpakra, Deputy Director of Information, Education and Communication at NCRA, for a discussion on the National Civil Registration Authority: services, challenges and the way forward.
 

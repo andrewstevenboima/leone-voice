@@ -13,10 +13,12 @@
   };
   const newest = (a, b) => String(b.published_at || "9").localeCompare(String(a.published_at || "9"));
   const starters = () => window.LV_STARTERS.map(s => ({ author: "Leone Voice", photo: "", photo_caption: "", audio: "", video: "", status: "published", published_at: null, ...s, id: s.slug, starter: !s.published_at }));
-  // A browser that already saved posts still gets the first announcement, once.
+  // A browser that already saved posts still gets each new published post, once.
+  const gotAll = () => set("lv-got", starters().filter(s => !s.starter).map(s => s.id));
   const saved = () => {
     const l = get("lv-posts", null); if (!l) return starters();
-    if (!get("lv-v2", 0)) { set("lv-v2", 1); l.push(...starters().filter(s => !s.starter && !l.some(p => p.id === s.id))); set("lv-posts", l); }
+    const got = get("lv-got", get("lv-v2", 0) ? ["citizens-parliament-ncra"] : []), fresh = starters().filter(s => !s.starter && !got.includes(s.id));
+    if (fresh.length) { l.push(...fresh.filter(s => !l.some(p => p.id === s.id))); set("lv-posts", l); gotAll(); }
     return l;
   };
 
@@ -34,7 +36,7 @@
     signedIn: () => true,
     async posts(all) { return saved().filter(p => all || p.status === "published").sort((a, b) => !!a.starter - !!b.starter || newest(a, b)); },
     async save(p) {
-      const list = saved(); set("lv-v2", 1);
+      const list = saved(); gotAll();
       const i = list.findIndex(x => x.id === p.id);
       const row = { ...(list[i] || { id: "p" + Date.now() }), ...p };
       if (!row.id) row.id = "p" + Date.now();
@@ -42,7 +44,7 @@
       if (!set("lv-posts", list)) throw new Error("This browser's storage is full. Try a story without a photo.");
       return row;
     },
-    async remove(id) { const l = saved(); set("lv-v2", 1); set("lv-posts", l.filter(p => p.id !== id)); },
+    async remove(id) { const l = saved(); gotAll(); set("lv-posts", l.filter(p => p.id !== id)); },
     async settings() { return { ...EMPTY, tiktok_handle: "leonevoice", ...get("lv-settings", {}) }; },
     async saveSettings(s) { set("lv-settings", { ...await this.settings(), ...s }); },
     async sendTip(t) { set("lv-tips", [{ ...t, id: "t" + Date.now(), created_at: new Date().toISOString() }, ...get("lv-tips", [])]); },

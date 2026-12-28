@@ -2,6 +2,7 @@
 // Sierra Leone is on GMT all year, so Salone time is written with a Z.
 window.LV_EVENT = {
   id: "citizens-parliament",
+  result: "ncra-id-costs", // the story to read after the show
   post: "citizens-parliament-ncra", // its announcement under News
   show: "Citizens Parliament",
   title: "NCRA: services, challenges and the way forward",
